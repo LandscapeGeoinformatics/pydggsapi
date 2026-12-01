@@ -22,7 +22,7 @@
 	"extent": {"spatial": {"bbox": [[26.2718,  58.2267, 26.5815,  58.3295]]}},
         "collection_provider": {
           "providerId": "parquet",
-          "dggrsId": "igeo7",
+          "dggrsId": "igeo7v2",
           "dggrs_zoneid_repr": "int",
           "min_refinement_level": 1,
           "max_refinement_level": 10,
@@ -105,6 +105,17 @@
       }
     },
     "2": {
+      "igeo7v2": {
+        "title": "ISEA7H z7string",
+        "description": "desc",
+        "crs": "wgs84",
+        "shapeType": "hexagon",
+        "definition_link": "http://testing",
+        "defaultDepth": 1,
+        "classname": "igeo7_dggrs_provider.IGEO7v2Provider"
+      }
+    },
+    "3": {
       "h3": {
         "title": "h3",
         "description": "desc",
@@ -115,7 +126,7 @@
         "classname": "h3_dggrs_provider.H3Provider"
       }
     },
-    "3": {
+    "4": {
       "healpix": {
         "title": "HEALPix using dggal",
         "description": "desc",
@@ -127,7 +138,7 @@
         "parameters": {"grid": "HEALPIX"}
       }
     },
-     "4": {
+     "5": {
       "healpixgeo_nested": {
         "title": "HEALPix using healpix-geo with nested indexing",
         "description": "desc",
@@ -138,7 +149,7 @@
         "classname": "healpixgeo_dggrs_provider.HealpixGeoNestedProvider"
       }
     },
-    "5": {
+    "6": {
       "healpixgeo_zuniq": {
         "title": "HEALPix using healpix-geo with zuniq indexing",
         "description": "desc",

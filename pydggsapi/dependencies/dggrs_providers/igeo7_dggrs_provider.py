@@ -155,8 +155,9 @@ class IGEO7Provider(AbstractDGGRSProvider):
         gdf = self.dggrid_instance.grid_cell_centroids_from_cellids(cellid, self.dggrs, zone_level,
                                                                     clip_subset_type=clip_subset_type,
                                                                     clip_cell_res=clip_cell_res,
-                                                                    **self.properties.__dict__).set_index("name")
-        gdf = gdf.loc[cellid].reset_index()
+                                                                    **self.properties.__dict__)
+        if (clip_cell_res == 1):
+            gdf = gdf.set_index("name").loc[cellid].reset_index()
         if (authalic_conversion):
             gdf.geometry = self._authalic_to_geodetic(gdf.geometry)
         return gdf
@@ -166,8 +167,9 @@ class IGEO7Provider(AbstractDGGRSProvider):
         gdf = self.dggrid_instance.grid_cell_polygons_from_cellids(cellid, self.dggrs, zone_level,
                                                                    clip_subset_type=clip_subset_type,
                                                                    clip_cell_res=clip_cell_res,
-                                                                   **self.properties.__dict__).set_index("name")
-        gdf = gdf.loc[cellid].reset_index()
+                                                                   **self.properties.__dict__)
+        if (clip_cell_res == 1):
+            gdf = gdf.set_index("name").loc[cellid].reset_index()
         if (authalic_conversion):
             gdf.geometry = self._authalic_to_geodetic(gdf.geometry)
         return gdf
@@ -231,7 +233,8 @@ class IGEO7Provider(AbstractDGGRSProvider):
         geojson = GeoJSONPolygon if (geometry == 'zone-region') else GeoJSONPoint
         try:
             for z in zone_levels:
-                gdf = method([cellId], z, clip_subset_type='COARSE_CELLS', clip_cell_res=base_level)
+                gdf = method([cellId], z, clip_subset_type='COARSE_CELLS', clip_cell_res=base_level,
+                             authalic_conversion=self.apply_authalic_conversion)
                 g = [geojson(**shapely.geometry.mapping(g)) for g in gdf['geometry'].values.tolist()]
                 children[z] = DGGRSProviderZonesElement(**{'zoneIds': gdf['name'].astype(str).values.tolist(),
                                                            'geometry': g})
@@ -260,8 +263,8 @@ class IGEO7Provider(AbstractDGGRSProvider):
     def zonesinfo(self, cellIds: List[str]):
         zone_level = get_z7string_resolution(cellIds[0])
         try:
-            centroid = self.centroid_from_cellid(cellIds, zone_level).geometry
-            hex_geometry = self.hexagon_from_cellid(cellIds, zone_level).geometry
+            centroid = self.centroid_from_cellid(cellIds, zone_level, authalic_conversion=self.apply_authalic_conversion).geometry
+            hex_geometry = self.hexagon_from_cellid(cellIds, zone_level, authalic_conversion=self.apply_authalic_conversion).geometry
         except Exception:
             logger.error(f'{__name__} zone id {cellIds} dggrid convert failed')
             raise Exception(f'{__name__} zone id {cellIds} dggrid convert failed')
@@ -309,7 +312,7 @@ class IGEO7Provider(AbstractDGGRSProvider):
                 counts_idx = np.where(counts == pow(7, i))[0]
                 replace = counts.iloc[counts_idx].index
                 if (len(replace) > 0):
-                    new_geometry = self.hexagon_from_cellid(replace, (zone_level - i))
+                    new_geometry = self.hexagon_from_cellid(replace, (zone_level - i), authalic_conversion=self.apply_authalic_conversion)
                     new_geometry.set_index('name', inplace=True)
                     replace_idx = np.isin(hex_gdf['compact'].values, replace.values).nonzero()[0]
                     hex_gdf.iloc[replace_idx, 0] = hex_gdf.iloc[replace_idx]['compact']
