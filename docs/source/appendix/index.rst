@@ -34,6 +34,6 @@ GZIP_ENABLED                   True                                        FastA
 GZIP_COMPRESS_LEVEL            5                                           FastAPI Gzip compress level
 GZIP_MINIMUM_SIZE              500                                         FastAPI minimum size for compression
 REDOC_URL                      /redoc
-DGGRID_PATH                    None                                        Path to dggrid executable, only use with IGEO7DGGRSProvider
+DGGRID_PATH                    None                                        Path to dggrid executable; use DGGRID 8 for IGEO7Provider and DGGRID 9 for IGEO7v2Provider
 ============================== =========================================== ===============================
 
