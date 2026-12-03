@@ -22,13 +22,15 @@ import shapely
 import numpy as np
 import decimal
 from typing import Any, Union, List, Final, Optional, get_args
-from dggrid4py import DGGRIDv8
+from dggrid4py import DGGRIDv8, DGGRIDv9
 from dggrid4py.igeo7 import get_z7string_resolution, z7hex_to_z7string
 from dggrid4py.auxlat import geoseries_to_authalic, geoseries_to_geodetic
 from geopandas.geoseries import GeoSeries
 from dotenv import load_dotenv
 from shapely.geometry import box
 from dataclasses import dataclass
+import subprocess
+import inspect
 
 logger = logging.getLogger()
 
@@ -64,11 +66,18 @@ class IGEO7v2MetafileConfig():
     input_hier_ndx_form: str = 'DIGIT_STRING'
     output_hier_ndx_form: str = 'DIGIT_STRING'
 
+    @classmethod
+    def from_dict(cls, params):
+        return cls(**{
+            k: v for k, v in params.items()
+            if k in inspect.signature(cls).parameters
+        })
+
 
 # Follows the definition of IGEO7v1
 # https://dggrid4py.readthedocs.io/en/latest/IGEO7.html
 @dataclass
-class IGEO7MetafileConfig():
+class IGEO7v1MetafileConfig():
     # Z7 String config
     input_address_type: str = 'HIERNDX'
     input_hier_ndx_system: str = 'Z7'
@@ -110,16 +119,27 @@ class IGEO7Provider(AbstractDGGRSProvider):
 
         executable = os.environ['DGGRID_PATH']
         working_dir = tempfile.mkdtemp()
-        self.dggrid_instance = DGGRIDv8(executable=executable, working_dir=working_dir, silent=True)
-        self.data = igeo7cell_statistics
+        dggrid_version = subprocess.run([executable, '-v'], stdout=subprocess.PIPE)
+        # example output string of dggrid version
+        # 'DGGRID version 9.1 released October 23, 2026\nbuilt with GDAL version 3130300\nbuilt without H3\n'
+        dggrid_version = float(dggrid_version.stdout.decode('utf-8').split(" ")[2])
         self.dggrs = 'IGEO7'
-        self.apply_authalic_conversion = True
-        crs = params.pop("crs", CrsModel("authalic"))
+        self.data = igeo7cell_statistics
+        self.apply_authalic_conversion = False
+        crs = params.pop("crs", CrsModel("wgs84"))
+        dggs_vert0_lon = params.get("dggs_vert0_lon", 11.20)
         if (not isinstance(crs.root, str)):
             raise NotImplementedError("CRS model not support, please use wkt")
-        if (crs.root.lower() != "wgs84"):
-            self.apply_authalic_conversion = False
-        self.properties = IGEO7MetafileConfig(**params)
+        if (crs.root.lower() == "wgs84" and
+           dggs_vert0_lon == 11.20 and
+           dggrid_version >= 9.1):
+            self.dggrid_instance = DGGRIDv9(executable=executable, working_dir=working_dir, silent=True)
+            self.properties = IGEO7v2MetafileConfig.from_dict(params)
+        else:
+            self.dggrid_instance = DGGRIDv8(executable=executable, working_dir=working_dir, silent=True)
+            if (crs.root.lower() == "wgs84"):
+                self.apply_authalic_conversion = True
+            self.properties = IGEO7v1MetafileConfig(**params)
 
     def convert(self, zoneIds: List[str], targedggrs: str,
                 zone_id_repr: ZoneIdRepresentationType = 'textual') -> DGGRSProviderConversionReturn:
@@ -336,19 +356,3 @@ class IGEO7Provider(AbstractDGGRSProvider):
         return DGGRSProviderZonesListReturn(**{'zones': hex_gdf.index.values.astype(str).tolist(),
                                                'geometry': geometry,
                                                'returnedAreaMetersSquare': area})
-
-
-class IGEO7v2Provider(IGEO7Provider):
-
-    def __init__(self, **params):
-        # Avoid import error in case of dggrid4py <=0.7.2, which doesn't support DGGRIDv9,
-        from dggrid4py import DGGRIDv9
-
-        executable = os.environ['DGGRID_PATH']
-        working_dir = tempfile.mkdtemp()
-        self.dggrid_instance = DGGRIDv9(executable=executable, working_dir=working_dir, silent=True)
-        self.data = igeo7cell_statistics
-        self.dggrs = 'IGEO7'
-        self.apply_authalic_conversion = False
-        params.pop("crs", None)
-        self.properties = IGEO7v2MetafileConfig(**params)
