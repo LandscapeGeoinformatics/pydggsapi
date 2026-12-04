@@ -115,7 +115,7 @@ The dictionary associated with the dggrs ID defines metadata and the actual impl
 
     4. ``parameters``: Initialisation parameters in a dictionary format for the DGGRS provider.
 
-Here is an example on how to define DGGRS for IGEO7 and H3. 
+Here is an example defining DGGRS for IGEO7 and H3. IGEO7 v1 or v2 is selected by ``IGEO7Provider`` from its CRS, ``dggs_vert0_lon`` parameter, and the installed DGGRID version; both implementations use the ``igeo7`` DGGRS ID.
 
 .. code-block:: json
 
@@ -127,11 +127,10 @@ Here is an example on how to define DGGRS for IGEO7 and H3.
                  "shapeType": "hexagon", 
                  "definition_link": "https://agile-giss.copernicus.org/articles/6/32/2025/", 
                  "defaultDepth": 1, 
-                 "classname": "igeo7_dggrs_provider.IGEO7Provider",
-                 "parameters": {"geodetic_conversion": true} 
+                 "classname": "igeo7_dggrs_provider.IGEO7Provider"
                 }
             },
-            "2": 
+            "2":
             {"h3": 
                 {"title": "Uber H3", 
                 "description": "Uber H3", 

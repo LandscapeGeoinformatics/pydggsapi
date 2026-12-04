@@ -3,7 +3,7 @@ sphinx-rtd-theme==3
 myst-parser==4
 myst-nb==1.3.0
 myst-nb-json==0.1.3
-dggrid4py==0.4.1
+dggrid4py==0.7.2
 uvicorn==0.25
 clickhouse-driver 
 shapely 

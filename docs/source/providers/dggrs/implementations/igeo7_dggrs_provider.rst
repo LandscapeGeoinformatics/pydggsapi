@@ -1,13 +1,15 @@
 IGEO7 DGGRS Provider
 --------------------
 
-The DGGRS provider IGEO7Provider uses ``dggrid4py (>=0.5.2)`` and ``dggrid (>=8.4.1)`` to generate hexagonal DGGRS using the IGEO7 indexing schema. 
+The ``IGEO7Provider`` uses ``dggrid4py 0.7.2`` and selects the DGGRID and IGEO7 implementation from the configured CRS, initial vertex longitude, and installed DGGRID version. Both IGEO7 v1 and v2 are exposed through this single provider and the ``igeo7`` DGGRS ID.
+
+When DGGRID 9.1 or later is installed, ``crs`` is ``wgs84``, and ``dggs_vert0_lon`` is ``11.20`` (the provider default), the provider uses ``DGGRIDv9`` and the IGEO7 v2 metafile settings. In other configurations it uses ``DGGRIDv8`` and the IGEO7 v1 settings. For IGEO7 v1 with WGS84 coordinates, the provider converts coordinates between geodetic and authalic latitude; for IGEO7 v2, it uses DGGRID 9 output directly.
 
 Initialisation parameters
 =========================
-The initialisation parameters ``parameters`` provided in the :ref:`dggrs table<dggrs>` are stored in the ``self.properties`` object that belongs to the  IGEO7MetafileConfig class.
+The initialisation parameters ``parameters`` provided in the :ref:`dggrs table<dggrs>` are passed to the metafile configuration selected by the provider.
 
-The IGEO7MetafileConfig stores dggrid metafile configuration.  Currently, it supports the following parameters(default values) for metafile configurations: 
+The IGEO7 v1 configuration supports the following parameters (default values):
 
 .. code-block:: python
   
@@ -20,9 +22,9 @@ The IGEO7MetafileConfig stores dggrid metafile configuration.  Currently, it sup
    output_hier_ndx_system: str = 'Z7'
    output_hier_ndx_form: str = 'DIGIT_STRING'
    # initial vertex lon setting
-   dggs_vert0_lon: decimal.Decimal | float | str = 11.20
+   dggs_vert0_lon: decimal.Decimal | float | str = 11.25
    # The following parameters are included to let users know what value is used.
-   # It should not be channged.
+   # It should not be changed.
    dggs_vert0_lat: Final[decimal.Decimal | float | str] = 58.28252559
    dggs_vert0_azimuth: Final[decimal.Decimal | float | str] = 0.0
 
@@ -30,14 +32,14 @@ The IGEO7MetafileConfig stores dggrid metafile configuration.  Currently, it sup
 
 WGS84 Geodetic Coordinates System
 =================================
-IGEO7Provider supports conversion between authalic and WGS84 geodetic coordinates. It is controlled by the ``crs`` of the dggrs. The conversion is enable if and only if the ``crs == wgs84``. When it is enabled, the provider performs the conversion for both input coordinates and output returns.
+For IGEO7 v1, conversion between authalic and WGS84 geodetic coordinates is controlled by the DGGRS ``crs``. When ``crs`` is ``wgs84``, the provider converts input coordinates and output geometries. This conversion is not applied when the provider selects the DGGRID 9 / IGEO7 v2 implementation.
 
 
-Example of parameter settings
-=============================
+Example configuration
+=====================
 
 .. code-block:: json
- 	:caption: enable WGS84 geodetic conversion and use `11.20` for the `dggs_vert0_lon` by default
+   :caption: use DGGRID 9.1 or later with the default settings to select IGEO7 v2
 
 	"dggrs": {"1": 
              {"igeo7": 
@@ -52,21 +54,27 @@ Example of parameter settings
             }
 	}
 
-
 .. code-block:: json
-   :caption: manually set the `dggs_vert0_lon` to 11.25 and disable WGS84 geodetic conversion
+   :caption: set `dggs_vert0_lon` to `11.25` to select IGEO7 v1 with WGS84 coordinate conversion
 
-	    "dggrs": {"1": 
-            {"igeo7": 
-                {"title": "IGEO7 DGGRS with z7string",
-                 "description": "Hexagonal grid with ISEA projection and refinement ratio of 7. z7 space-filling curve", 
-                 "crs": "authalic", 
-                 "shapeType": "hexagon", 
-                 "definition_link": "https://agile-giss.copernicus.org/articles/6/32/2025/", 
-                 "defaultDepth": 1, 
-                 "classname": "igeo7_dggrs_provider.IGEO7Provider",
-                 "parameters": { "dggs_vert0_lon": 11.25 }
-                }
+    "dggrs": {"1":
+            {"igeo7":
+                 {"title": "IGEO7 DGGRS with z7string",
+                  "description": "Hexagonal grid with ISEA projection and refinement ratio of 7. z7 space-filling curve",
+                  "crs": "wgs84",
+                  "shapeType": "hexagon",
+                  "definition_link": "https://agile-giss.copernicus.org/articles/6/32/2025/",
+                  "defaultDepth": 1,
+                  "classname": "igeo7_dggrs_provider.IGEO7Provider",
+                  "parameters": {"dggs_vert0_lon": 11.25}
+                 }
             }
 	}
+
+The DGGRID 9 / IGEO7 v2 configuration accepts these Z7 string parameters:
+
+.. code-block:: python
+
+   input_hier_ndx_form: str = 'DIGIT_STRING'
+   output_hier_ndx_form: str = 'DIGIT_STRING'
 

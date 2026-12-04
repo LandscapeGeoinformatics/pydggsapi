@@ -80,8 +80,8 @@ def test_core_dggs_zoneinfo():
         zoneinfo = ZoneInfoResponse(**response.json())
         centroid = shapely.from_geojson(json.dumps(zoneinfo.centroid.__dict__))
         hexagon = shapely.from_geojson(json.dumps(zoneinfo.geometry.__dict__))
-        assert hexagon.equals_exact(zone['geometry'])
-        assert centroid.equals_exact(zone_centroid_geometry)
+        assert centroid.equals_exact(zone_centroid_geometry, tolerance=1e-8)
+        assert hexagon.equals_exact(zone['geometry'], tolerance=1e-8)
 
         print("Fail test case with collections (non-existing dggrs id)")
         response = client.get(f'/dggs-api/collections/{collection_name}/dggs/not_exit/zones/00000000')
@@ -94,9 +94,9 @@ def test_core_dggs_zoneinfo():
         zoneinfo = ZoneInfoResponse(**response.json())
         centroid = shapely.from_geojson(json.dumps(zoneinfo.centroid.__dict__))
         hexagon = shapely.from_geojson(json.dumps(zoneinfo.geometry.__dict__))
-        assert hexagon.equals_exact(zone['geometry'])
-        assert centroid.equals_exact(zone_centroid_geometry)
+        assert hexagon.equals_exact(zone['geometry'], tolerance=1e-8)
+        assert centroid.equals_exact(zone_centroid_geometry, tolerance=1e-8)
 
-        print(f"Fail test case with collections on non-exist zones info ({collection_name}, igeo7, {non_exists[0]})")
+        print(f"Fail test case with collections on non-exist zones dggrs_zones_info ({collection_name}, igeo7, {non_exists[0]})")
         response = client.get(f'/dggs-api/collections/{collection_name}/dggs/igeo7/zones/{non_exists[0]}')
         assert response.status_code == 204

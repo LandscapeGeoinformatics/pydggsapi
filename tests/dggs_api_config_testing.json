@@ -104,7 +104,7 @@
         "classname": "igeo7_dggrs_provider.IGEO7Provider"
       }
     },
-    "2": {
+    "3": {
       "h3": {
         "title": "h3",
         "description": "desc",
@@ -115,7 +115,7 @@
         "classname": "h3_dggrs_provider.H3Provider"
       }
     },
-    "3": {
+    "4": {
       "healpix": {
         "title": "HEALPix using dggal",
         "description": "desc",
@@ -127,7 +127,7 @@
         "parameters": {"grid": "HEALPIX"}
       }
     },
-     "4": {
+     "5": {
       "healpixgeo_nested": {
         "title": "HEALPix using healpix-geo with nested indexing",
         "description": "desc",
@@ -138,7 +138,7 @@
         "classname": "healpixgeo_dggrs_provider.HealpixGeoNestedProvider"
       }
     },
-    "5": {
+    "6": {
       "healpixgeo_zuniq": {
         "title": "HEALPix using healpix-geo with zuniq indexing",
         "description": "desc",

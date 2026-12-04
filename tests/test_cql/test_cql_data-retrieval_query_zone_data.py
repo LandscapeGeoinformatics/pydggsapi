@@ -8,7 +8,7 @@ import pytest
 import importlib
 from importlib import reload
 import os
-from dggrid4py import DGGRIDv8
+from dggrid4py import DGGRIDv8, DGGRIDv9
 from dggrid4py.igeo7 import z7int_to_z7hex, z7hex_to_z7string
 from dggrid4py.igeo7 import get_z7hex_resolution, z7int_to_z7hex
 # rom geopandas import GeoSeries
@@ -77,14 +77,17 @@ healpixgeo_supported_grids_mapping = {"healpixgeo_nested": healpix_geo.nested,
 dggal_app = Application(appGlobals=globals())
 pydggal_setup(dggal_app)
 working = tempfile.mkdtemp()
-dggrid = DGGRIDv8(os.environ['DGGRID_PATH'], working_dir=working, silent=True)
+dggridv8 = DGGRIDv8(os.environ['DGGRID_PATH'], working_dir=working, silent=True)
+dggridv9 = DGGRIDv9(os.environ['DGGRID_PATH'], working_dir=working, silent=True)
 
 for dggrs in all_dggrs:
     dggrs_id, dggrs_config = dggrs.popitem()
     if ("dggal_dggrs_provider" in dggrs_config["classname"]):
         support_grids[dggrs_id] = dggal_supported_grids_mapping[dggrs_config['parameters']['grid']]()
     elif ("igeo7_dggrs_provider" in dggrs_config["classname"]):
-        support_grids[dggrs_id] = dggrid
+        support_grids[dggrs_id] = dggridv8
+    elif ("igeo7v2_dggrs_provider" in dggrs_config["classname"]):
+        support_grids[dggrs_id] = dggridv9
     elif ("healpixgeo_dggrs_provider" in dggrs_config["classname"]):
         support_grids[dggrs_id] = healpixgeo_supported_grids_mapping[dggrs_id]
 
@@ -133,7 +136,7 @@ for collection_name, collection in collections_dict.items():
     elif (isinstance(cp, ParquetCollectionProvider)):
         parquetpath = cp.datasources[datasource_id].filepath
         ds1 = pd.read_parquet(parquetpath).reset_index()
-        if (collection.collection_provider.dggrsId == 'igeo7'):
+        if (collection.collection_provider.dggrsId.startswith('igeo7')):
             ds1['rf'] = ds1['zone_id'].apply(lambda x: get_z7hex_resolution(z7int_to_z7hex(x)))
         else:
             mygrid = support_grids[collection.collection_provider.dggrsId]
@@ -141,7 +144,7 @@ for collection_name, collection in collections_dict.items():
 
         ds1 = ds1[ds1['rf'] == rf1]
 
-    if (collection.collection_provider.dggrsId == 'igeo7'):
+    if (collection.collection_provider.dggrsId.startswith('igeo7')):
         ds1['textual_zone_id'] = ds1['zone_id'].apply(lambda x: z7hex_to_z7string(z7int_to_z7hex(x)))
         ds1 = ds1.drop('zone_id', axis=1)
     elif ("healpixgeo" in collection.collection_provider.dggrsId):
