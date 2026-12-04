@@ -22,7 +22,7 @@
 	"extent": {"spatial": {"bbox": [[26.2718,  58.2267, 26.5815,  58.3295]]}},
         "collection_provider": {
           "providerId": "parquet",
-          "dggrsId": "igeo7v2",
+          "dggrsId": "igeo7",
           "dggrs_zoneid_repr": "int",
           "min_refinement_level": 1,
           "max_refinement_level": 10,
@@ -97,22 +97,12 @@
       "igeo7": {
         "title": "ISEA7H z7string",
         "description": "desc",
-        "crs": "wgs84",
+        "crs": "authalic",
         "shapeType": "hexagon",
         "definition_link": "http://testing",
         "defaultDepth": 1,
-        "classname": "igeo7_dggrs_provider.IGEO7Provider"
-      }
-    },
-    "2": {
-      "igeo7v2": {
-        "title": "ISEA7H z7string",
-        "description": "desc",
-        "crs": "wgs84",
-        "shapeType": "hexagon",
-        "definition_link": "http://testing",
-        "defaultDepth": 1,
-        "classname": "igeo7_dggrs_provider.IGEO7v2Provider"
+        "classname": "igeo7_dggrs_provider.IGEO7Provider",
+        "parameters": {"dggs_vert0_lon": 11.25}
       }
     },
     "3": {

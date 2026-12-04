@@ -127,7 +127,7 @@ class IGEO7Provider(AbstractDGGRSProvider):
         self.data = igeo7cell_statistics
         self.apply_authalic_conversion = False
         crs = params.pop("crs", CrsModel("wgs84"))
-        dggs_vert0_lon = params.get("dggs_vert0_lon", 11.20)
+        dggs_vert0_lon = float(params.get("dggs_vert0_lon", 11.20))
         if (not isinstance(crs.root, str)):
             raise NotImplementedError("CRS model not support, please use wkt")
         if (crs.root.lower() == "wgs84" and
@@ -135,8 +135,10 @@ class IGEO7Provider(AbstractDGGRSProvider):
            dggrid_version >= 9.1):
             self.dggrid_instance = DGGRIDv9(executable=executable, working_dir=working_dir, silent=True)
             self.properties = IGEO7v2MetafileConfig.from_dict(params)
+            logger.info("instaniate DGGRIv9")
         else:
             self.dggrid_instance = DGGRIDv8(executable=executable, working_dir=working_dir, silent=True)
+            logger.info("instaniate DGGRIv8")
             if (crs.root.lower() == "wgs84"):
                 self.apply_authalic_conversion = True
             self.properties = IGEO7v1MetafileConfig(**params)
