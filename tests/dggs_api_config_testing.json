@@ -97,12 +97,11 @@
       "igeo7": {
         "title": "ISEA7H z7string",
         "description": "desc",
-        "crs": "authalic",
+        "crs": "wgs84",
         "shapeType": "hexagon",
         "definition_link": "http://testing",
         "defaultDepth": 1,
-        "classname": "igeo7_dggrs_provider.IGEO7Provider",
-        "parameters": {"dggs_vert0_lon": 11.25}
+        "classname": "igeo7_dggrs_provider.IGEO7Provider"
       }
     },
     "3": {

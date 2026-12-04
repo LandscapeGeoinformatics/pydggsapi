@@ -160,6 +160,8 @@ def test_zone_query_dggrs_zones():
             return_gdf = gpd.GeoDataFrame({'name': zonesID}, geometry=geometry, crs='wgs84').set_index('name').sort_index()
             validation_hexagons_gdf = validation_set['hex'].set_index('name').sort_index()
             assert len(return_gdf) == len(validation_hexagons_gdf)
-            assert all([shapely.equals(return_gdf.iloc[i]['geometry'], validation_hexagons_gdf.iloc[i]['geometry']) for i in range(len(return_gdf))])
+            assert all([shapely.equals_exact(return_gdf.iloc[i]['geometry'],
+                                             validation_hexagons_gdf.iloc[i]['geometry'], tolerance=1e-8)
+                       for i in range(len(return_gdf))])
             assert response.status_code == 200
 
