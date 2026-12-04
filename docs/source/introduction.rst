@@ -9,7 +9,7 @@ pydggsapi uses TinyDB to store the definitions of collections, DGGRS providers a
 
 This structure provides two abstract class definitions that allow developers to quickly implement new DGGRS and Collection providers to work with pydggsapi. The DGGRS and collections providers serve as accessors to collections. Currently, it supports: 
 
-* DGGRS: `IGEO7 <https://agile-giss.copernicus.org/articles/6/32/2025/>`_ (DGGRID 8) and IGEO7 v2 (DGGRID 9), `H3 <https://h3geo.org/>`_, `HEALPix <https://arxiv.org/pdf/astro-ph/0409513>`_ , `rHEALPix <https://dx.doi.org/10.1088/1755-1315/34/1/012012>`_, `IVEA7H <https://docs.ogc.org/is/21-038r1/21-038r1.html#ivea7h-dggrs>`_, `ISEA7H_Z7`
+* DGGRS: `IGEO7 <https://agile-giss.copernicus.org/articles/6/32/2025/>`_ (IGEO7 v1 and v2), `H3 <https://h3geo.org/>`_, `HEALPix <https://arxiv.org/pdf/astro-ph/0409513>`_ , `rHEALPix <https://dx.doi.org/10.1088/1755-1315/34/1/012012>`_, `IVEA7H <https://docs.ogc.org/is/21-038r1/21-038r1.html#ivea7h-dggrs>`_, `ISEA7H_Z7`
 
   The `HEALPix`, `rHEALPix`, `IVEA7H` and `ISEA7H_Z7` grids are using the `dggal 0.0.5 <https://dggal.org/>`_ implementation. Thanks for the contribution. 
 
@@ -18,13 +18,12 @@ This structure provides two abstract class definitions that allow developers to 
 Quick setup 
 ---------------------------
 
-* In order to work with IGEO7 (using `DGGRID <https://github.com/sahrk/DGGRID>`_), the dggrid executable needs to be available. Use DGGRID 8 for ``IGEO7Provider`` or DGGRID 9.1 for ``IGEO7v2Provider``. You can compile DGGRID yourself, or install it into the conda/micromamba environment from conda-forge:
+* In order to work with IGEO7 (using `DGGRID <https://github.com/sahrk/DGGRID>`_), the DGGRID executable needs to be available. Install DGGRID 9.1 or later to use the provider's default IGEO7 v2 configuration. The provider also supports IGEO7 v1 settings; see :doc:`the IGEO7 provider configuration </providers/dggrs/implementations/igeo7_dggrs_provider>`.
 
 .. code-block:: bash
 
-    micromamba install -c conda-forge dggrid==8.43  # IGEO7Provider
-    micromamba install -c conda-forge dggrid==9.1   # IGEO7v2Provider
-    export DGGRID_PATH = <path to dggrid executable>
+    micromamba install -c conda-forge dggrid==9.1
+    export DGGRID_PATH=<path to dggrid executable>
 
 1. Install pydggsapi using pypi (under the same virtual environment of ``dggrid``):
 
@@ -93,13 +92,12 @@ Quick setup for development
     mircomamba activate <name>
 
 
-In order to work with IGEO7 (using `DGGRID <https://github.com/sahrk/DGGRID>`_), the dggrid executable needs to be available. Use DGGRID 8 for ``IGEO7Provider`` or DGGRID 9.1 for ``IGEO7v2Provider``. You can compile DGGRID yourself, or install it into the conda/micromamba environment from conda-forge:
+In order to work with IGEO7 (using `DGGRID <https://github.com/sahrk/DGGRID>`_), the DGGRID executable needs to be available. DGGRID 9.1 or later selects the provider's default IGEO7 v2 configuration. The provider also supports IGEO7 v1 settings; see :doc:`the IGEO7 provider configuration </providers/dggrs/implementations/igeo7_dggrs_provider>`.
 
 
 .. code-block:: bash
 
-    micromamba install -c conda-forge dggrid==8.43  # IGEO7Provider
-    micromamba install -c conda-forge dggrid==9.1   # IGEO7v2Provider
+    micromamba install -c conda-forge dggrid==9.1
 
 
 2. run poetry to install dependencies
